@@ -1,7 +1,5 @@
 node_modules/
 .env
 dist/
-
 .code0/
-
-.code0/
+*.log

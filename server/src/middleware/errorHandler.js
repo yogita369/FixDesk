@@ -6,7 +6,15 @@ function errorHandler(error, req, res, next) {
 
   if (error.code === 11000) {
     status = 409;
-    message = 'Email is already registered';
+    const field = error.keyPattern ? Object.keys(error.keyPattern)[0] : null;
+    message = field === 'email' ? 'Email is already registered' : 'Duplicate record already exists';
+  } else if (error.name === 'ValidationError') {
+    status = 400;
+    const details = Object.values(error.errors || {}).map((e) => e.message);
+    message = details.length ? details.join('; ') : 'Validation failed';
+  } else if (error.name === 'CastError') {
+    status = 400;
+    message = 'Invalid identifier format';
   } else if (error.type === 'entity.parse.failed') {
     status = 400;
     message = 'Malformed JSON request body';

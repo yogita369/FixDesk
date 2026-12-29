@@ -1,15 +1,97 @@
-### Register
-POST http://localhost:5000/api/auth/register
+@baseUrl = http://localhost:5000/api
+
+### Health Check
+GET {{baseUrl}}/health
+
+### Register Resident (even if role=admin is passed, user is created as resident)
+POST {{baseUrl}}/auth/register
 Content-Type: application/json
 
-{ "name": "Test User", "email": "test@example.com", "password": "Test@1234", "role": "admin" }
+{
+  "name": "Test Resident",
+  "email": "resident.test@example.com",
+  "password": "Test@1234",
+  "role": "admin"
+}
 
-### Login
-POST http://localhost:5000/api/auth/login
+### Login Resident
+# @name residentLogin
+POST {{baseUrl}}/auth/login
 Content-Type: application/json
 
-{ "email": "test@example.com", "password": "Test@1234" }
+{
+  "email": "resident.test@example.com",
+  "password": "Test@1234"
+}
 
-### Me
-GET http://localhost:5000/api/auth/me
-Authorization: Bearer 
+### Login Admin (set ADMIN_EMAIL / ADMIN_PASSWORD in server/.env and run npm run seed:admin)
+# @name adminLogin
+POST {{baseUrl}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@fixdesk.local",
+  "password": "REPLACE_WITH_ADMIN_PASSWORD"
+}
+
+### Get Current User (/me)
+GET {{baseUrl}}/auth/me
+Authorization: Bearer {{residentLogin.response.body.token}}
+
+### Complaint Metadata (enums + transitions)
+GET {{baseUrl}}/complaints/meta
+Authorization: Bearer {{residentLogin.response.body.token}}
+
+### Create Complaint (Resident)
+# @name createComplaint
+POST {{baseUrl}}/complaints
+Content-Type: application/json
+Authorization: Bearer {{residentLogin.response.body.token}}
+
+{
+  "title": "Bathroom tap leaking",
+  "description": "Constant dripping from cold water valve.",
+  "category": "Plumbing",
+  "location": "Block A - Flat 101",
+  "priority": "High"
+}
+
+### List Complaints (with search, filter, pagination)
+GET {{baseUrl}}/complaints?status=Open&q=tap&page=1&limit=10
+Authorization: Bearer {{residentLogin.response.body.token}}
+
+### Status Counts
+GET {{baseUrl}}/complaints/stats
+Authorization: Bearer {{residentLogin.response.body.token}}
+
+### View Single Complaint
+GET {{baseUrl}}/complaints/{{createComplaint.response.body.complaint._id}}
+Authorization: Bearer {{residentLogin.response.body.token}}
+
+### Assign Staff (Admin only)
+PATCH {{baseUrl}}/complaints/{{createComplaint.response.body.complaint._id}}/assign
+Content-Type: application/json
+Authorization: Bearer {{adminLogin.response.body.token}}
+
+{
+  "assignedTo": "Ramesh Verma"
+}
+
+### Move Status Open -> In Progress (Admin only)
+PATCH {{baseUrl}}/complaints/{{createComplaint.response.body.complaint._id}}/status
+Content-Type: application/json
+Authorization: Bearer {{adminLogin.response.body.token}}
+
+{
+  "status": "In Progress",
+  "note": "Technician assigned and scheduled."
+}
+
+### Invalid Transition Test (Open -> Resolved should return 400)
+PATCH {{baseUrl}}/complaints/{{createComplaint.response.body.complaint._id}}/status
+Content-Type: application/json
+Authorization: Bearer {{adminLogin.response.body.token}}
+
+{
+  "status": "Closed"
+}
