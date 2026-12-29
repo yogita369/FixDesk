@@ -2,6 +2,12 @@
 
 FixDesk is a full-stack **MERN** maintenance complaint tracking application for residential communities and campuses. Residents can submit and monitor maintenance requests, while administrators assign technicians, manage status transitions, and maintain a complete audit history for every complaint.
 
+- **Live App (Frontend):** https://fixdeskapp.vercel.app
+- **Live API (Backend):** https://fixdesk-0n8i.onrender.com/api/health
+- **GitHub Repository:** https://github.com/yogita369/FixDesk
+
+> **Note:** The backend is hosted on Render's free tier, so the first request after inactivity may take ~30–50 seconds to wake up.
+
 ---
 
 ## Features & Functionality
